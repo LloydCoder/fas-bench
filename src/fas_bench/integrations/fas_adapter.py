@@ -35,9 +35,7 @@ def _required_string(value: object, field: str) -> str:
 def _required_commit(value: object, field: str) -> str:
     commit = _required_string(value, field)
     if not _COMMIT_RE.fullmatch(commit):
-        raise FASAdapterError(
-            f"{field} must be a lowercase 40-character Git commit SHA"
-        )
+        raise FASAdapterError(f"{field} must be a lowercase 40-character Git commit SHA")
     return commit
 
 
@@ -69,12 +67,9 @@ def adapt_fas_output(
     snapshot = document.get("snapshot")
     root_findings = document.get("findings")
     projection = document.get("benchmark_projection")
-    if not all(
-        isinstance(value, Mapping) for value in (analysis, snapshot, projection)
-    ):
+    if not all(isinstance(value, Mapping) for value in (analysis, snapshot, projection)):
         raise FASAdapterError(
-            "FAS CLI artifact requires analysis, snapshot, and "
-            "benchmark_projection objects"
+            "FAS CLI artifact requires analysis, snapshot, and benchmark_projection objects"
         )
     if not isinstance(root_findings, list):
         raise FASAdapterError("FAS CLI artifact findings must be a list")
@@ -86,40 +81,27 @@ def adapt_fas_output(
         raise FASAdapterError("FAS projection provenance must be an object")
     if provenance.get("producer") != "fas" or provenance.get("mode") != "deterministic":
         raise FASAdapterError("FAS projection producer/mode is incompatible")
-    fas_version = _required_string(
-        provenance.get("producer_version"), "FAS producer_version"
-    )
-    fas_commit = _required_commit(
-        provenance.get("producer_commit"), "FAS producer_commit"
-    )
+    fas_version = _required_string(provenance.get("producer_version"), "FAS producer_version")
+    fas_commit = _required_commit(provenance.get("producer_commit"), "FAS producer_commit")
 
     analysis_id = _required_string(analysis.get("id"), "analysis.id")
     snapshot_id = _required_string(snapshot.get("id"), "snapshot.id")
     if projection.get("analysis_id") != analysis_id:
-        raise FASAdapterError(
-            "projection analysis_id does not match the real analysis artifact"
-        )
+        raise FASAdapterError("projection analysis_id does not match the real analysis artifact")
     if projection.get("snapshot_id") != snapshot_id:
-        raise FASAdapterError(
-            "projection snapshot_id does not match the real snapshot artifact"
-        )
+        raise FASAdapterError("projection snapshot_id does not match the real snapshot artifact")
     snapshot_ids = analysis.get("snapshot_ids")
     if not isinstance(snapshot_ids, list) or snapshot_id not in snapshot_ids:
         raise FASAdapterError("snapshot is not bound to the FAS analysis")
     analysis_status = analysis.get("status")
-    if (
-        analysis_status != "PARTIAL"
-        or projection.get("analysis_status") != analysis_status
-    ):
+    if analysis_status != "PARTIAL" or projection.get("analysis_status") != analysis_status:
         raise FASAdapterError(f"unsupported FAS analysis status: {analysis_status!r}")
     if projection.get("verification") is not None:
         raise FASAdapterError("FAS projection contains unsupported verification state")
 
     projected_findings = projection.get("findings")
     if not isinstance(projected_findings, list) or projected_findings != root_findings:
-        raise FASAdapterError(
-            "projection findings do not match the real CLI findings artifact"
-        )
+        raise FASAdapterError("projection findings do not match the real CLI findings artifact")
     seen_ids: set[str] = set()
     for index, finding in enumerate(projected_findings):
         if not isinstance(finding, Mapping):
@@ -130,19 +112,13 @@ def adapt_fas_output(
         if finding_id in seen_ids:
             raise FASAdapterError(f"duplicate FAS finding ID: {finding_id}")
         seen_ids.add(finding_id)
-        evidence_ids = (
-            finding.get("supporting_evidence_ids") or finding.get("evidence_ids") or []
-        )
+        evidence_ids = finding.get("supporting_evidence_ids") or finding.get("evidence_ids") or []
         if (
             not isinstance(evidence_ids, list)
             or not evidence_ids
-            or any(
-                not isinstance(item, str) or not item.strip() for item in evidence_ids
-            )
+            or any(not isinstance(item, str) or not item.strip() for item in evidence_ids)
         ):
-            raise FASAdapterError(
-                f"FAS finding {finding_id} is missing supporting evidence"
-            )
+            raise FASAdapterError(f"FAS finding {finding_id} is missing supporting evidence")
     if projected_findings:
         raise FASAdapterError(
             "non-empty FAS findings cannot be mapped losslessly: the projection does "
