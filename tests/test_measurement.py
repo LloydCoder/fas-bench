@@ -66,3 +66,23 @@ def test_measurement_rejects_malformed_numeric_types():
 def test_bootstrap_rejects_boolean_values():
     with pytest.raises(ValueError):
         deterministic_bootstrap([True, False])
+
+
+@pytest.mark.parametrize("seed", [True, 1.5, "1", None])
+def test_bootstrap_rejects_non_integer_seed(seed):
+    with pytest.raises(ValueError):
+        deterministic_bootstrap([0.0, 1.0], samples=10, seed=seed)
+
+
+@pytest.mark.parametrize(
+    "values",
+    [["1.0", 2.0], [True, 0.5], [float("nan"), 1.0], [float("inf"), 0.0]],
+)
+def test_bootstrap_rejects_non_finite_or_non_numeric_values(values):
+    with pytest.raises(ValueError):
+        deterministic_bootstrap(values, samples=10, seed=1)
+
+
+def test_cohens_kappa_rejects_non_string_labels():
+    with pytest.raises(ValueError):
+        cohens_kappa(["A", []], ["A", "B"])

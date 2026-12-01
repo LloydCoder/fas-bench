@@ -39,6 +39,8 @@ def deterministic_bootstrap(
         or not isinstance(samples, int)
         or isinstance(samples, bool)
         or samples < 1
+        or not isinstance(seed, int)
+        or isinstance(seed, bool)
         or any(
             not isinstance(value, (int, float))
             or isinstance(value, bool)
