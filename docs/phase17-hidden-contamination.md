@@ -20,3 +20,7 @@ material, credentials, or artifacts that defeat the hidden-test boundary.
 Mature benchmark programs commonly separate practice material from hidden
 official tests to reduce overfitting and preserve credible evaluation. MLCommons
 documents this pattern explicitly for AILuminate.
+
+## Private access-policy enforcement
+
+`PRIVATE_OFFICIAL` and `PRIVATE_HOLDOUT` corpora accept only explicit `restricted`, `authenticated`, or `offline` access policies. `public`, `open`, `anonymous`, empty, and unrecognized policies fail closed even when the contamination assessment itself is CLEAN. The policy is part of the content-derived corpus identity and must be configured by the trusted evaluation operator.
