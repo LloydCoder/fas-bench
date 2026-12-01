@@ -8,6 +8,8 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from enum import StrEnum
 
+from .contract import CATEGORIES, DIFFICULTY_LEVELS
+
 
 class TestLifecycle(StrEnum):
     PROPOSED = "PROPOSED"
