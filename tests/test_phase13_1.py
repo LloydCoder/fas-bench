@@ -79,3 +79,18 @@ def test_approval_verifier_exception_fails_closed():
 def test_governance_never_self_claims_governance():
     result = governance_gate([_record()], approval_verifier=_trusted_verifier)
     assert result["governance_claim"] is False
+
+
+def test_malformed_change_class_fails_without_raising():
+    result = governance_gate(
+        [_record() | {"change_class": []}],
+        approval_verifier=_trusted_verifier,
+    )
+    assert result["status"] == "FAIL"
+    assert any("invalid change_class" in error for error in result["errors"])
+
+
+def test_non_mapping_change_record_fails_without_raising():
+    result = governance_gate([None], approval_verifier=_trusted_verifier)
+    assert result["status"] == "FAIL"
+    assert any("change record must be a mapping" in error for error in result["errors"])
