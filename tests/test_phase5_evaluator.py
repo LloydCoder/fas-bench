@@ -302,3 +302,5 @@ def test_explicit_unknown_abstention_is_evaluated_without_fabricating_a_finding(
     assert result.verdict.expected == "NOT_EXPLOITABLE"
     assert result.verdict.verdict_correct is False
     assert result.verdict.verdict_supported is False
+    evaluation_schema = validate(result.as_dict(), "evaluation-result")
+    assert evaluation_schema.status == "VALID", evaluation_schema.errors
