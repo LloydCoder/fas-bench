@@ -40,8 +40,7 @@ def total_variation_distance(baseline: Mapping[str, int], current: Mapping[str, 
         raise ValueError("; ".join(baseline_errors + current_errors))
     keys = set(baseline) | set(current)
     return 0.5 * sum(
-        abs(baseline.get(key, 0) / base_total - current.get(key, 0) / current_total)
-        for key in keys
+        abs(baseline.get(key, 0) / base_total - current.get(key, 0) / current_total) for key in keys
     )
 
 
