@@ -80,3 +80,14 @@ def test_distribution_rejects_empty_or_non_string_labels():
         distribution(["A", ""])
     with pytest.raises(ValueError):
         distribution(["A", 1])
+
+
+def test_health_does_not_pass_without_contamination_assessment():
+    result = benchmark_health(
+        categories={"C1": 1},
+        difficulties={"L1": 1},
+        validation_types={"DYNAMIC": 1},
+        contamination_status="NOT_ASSESSED",
+        corpus_digest="a" * 64,
+    )
+    assert result["status"] == "FAIL"
