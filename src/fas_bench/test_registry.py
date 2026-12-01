@@ -10,8 +10,6 @@ from enum import StrEnum
 
 from .contract import CATEGORIES, DIFFICULTY_LEVELS
 
-from .contract import CATEGORIES, DIFFICULTY_LEVELS
-
 
 class TestLifecycle(StrEnum):
     PROPOSED = "PROPOSED"
