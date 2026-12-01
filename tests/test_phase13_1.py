@@ -34,12 +34,16 @@ def _trusted_verifier(attestation):
 
 
 def test_governance_requires_all_review_dimensions():
-    errors = validate_change_record(_record() | {"reviews": {}}, approval_verifier=_trusted_verifier)
+    errors = validate_change_record(
+        _record() | {"reviews": {}}, approval_verifier=_trusted_verifier
+    )
     assert "required review missing: security" in errors
 
 
 def test_boolean_approval_cannot_authorize_change():
-    errors = validate_change_record(_record() | {"approval": True}, approval_verifier=_trusted_verifier)
+    errors = validate_change_record(
+        _record() | {"approval": True}, approval_verifier=_trusted_verifier
+    )
     assert "approval must be a signed attestation object" in errors
 
 
@@ -58,7 +62,9 @@ def test_trusted_verifier_can_authorize_complete_record():
 def test_rejected_approval_fails_closed():
     result = governance_gate([_record()], approval_verifier=lambda _attestation: False)
     assert result["status"] == "FAIL"
-    assert any("approval signature or authorization was rejected" in error for error in result["errors"])
+    assert any(
+        "approval signature or authorization was rejected" in error for error in result["errors"]
+    )
 
 
 def test_approval_verifier_exception_fails_closed():
