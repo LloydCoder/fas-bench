@@ -89,10 +89,7 @@ def benchmark_health(
     ):
         population_errors, _ = _validate_counts(name, values)
         errors.extend(population_errors)
-    if not isinstance(contamination_status, str) or contamination_status not in {
-        "PASS",
-        "NOT_ASSESSED",
-    }:
+    if not isinstance(contamination_status, str) or contamination_status != "PASS":
         errors.append("invalid contamination status")
     if not _valid_digest(corpus_digest):
         errors.append("corpus_digest must be a lowercase SHA-256 digest")
