@@ -260,3 +260,45 @@ def test_benchmark_package_has_no_fas_dependency():
     assert "threatfade" not in source
     assert "tinlance" not in source
     assert "import fas" not in source
+
+
+def test_explicit_unknown_abstention_is_evaluated_without_fabricating_a_finding():
+    submission = _gold_submission("FAS-001")
+    submission["findings"] = []
+    submission["claims"] = []
+    submission["evidence"] = []
+    submission["attack_paths"] = []
+    submission["attack_graph"] = {
+        "graph_id": "G-FAS-001",
+        "benchmark_version": "0.1.0",
+        "schema_version": "0.1",
+        "nodes": [],
+        "edges": [],
+        "paths": [],
+    }
+    submission["verdict"] = {
+        "benchmark_version": "0.1.0",
+        "schema_version": "0.1",
+        "verdict": "UNKNOWN",
+        "reason_code": "INSUFFICIENT_EVIDENCE",
+        "confidence": 0.0,
+        "rationale": "The submitting system emitted no adjudicated finding or evidence.",
+        "claim_ids": [],
+        "evidence_ids": [],
+        "attack_path_ids": [],
+    }
+    submission["impact"] = {}
+    submission["remediation"] = None
+    submission["verification"] = None
+
+    schema_result = validate(submission, "submission")
+    assert schema_result.status == "VALID", schema_result.errors
+
+    result = evaluate_submission_document(submission, CASES)
+    assert result.finding.finding_id == "NO_FINDING_SUBMITTED"
+    assert result.finding.matched is False
+    assert result.finding.reason_code == "FINDING_MISSING"
+    assert result.verdict.submitted == "UNKNOWN"
+    assert result.verdict.expected == "NOT_EXPLOITABLE"
+    assert result.verdict.verdict_correct is False
+    assert result.verdict.verdict_supported is False
