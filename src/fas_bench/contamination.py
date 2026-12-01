@@ -100,7 +100,9 @@ def validate_corpus(corpus: CorpusSet) -> list[str]:
         CorpusVisibility.PRIVATE_OFFICIAL,
         CorpusVisibility.PRIVATE_HOLDOUT,
     }:
-        if not isinstance(corpus.access_policy, str) or corpus.access_policy.strip().lower() not in {
+        if not isinstance(
+            corpus.access_policy, str
+        ) or corpus.access_policy.strip().lower() not in {
             "restricted",
             "authenticated",
             "offline",
