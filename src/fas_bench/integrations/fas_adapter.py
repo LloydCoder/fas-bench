@@ -73,7 +73,8 @@ def adapt_fas_output(
         isinstance(value, Mapping) for value in (analysis, snapshot, projection)
     ):
         raise FASAdapterError(
-            "FAS CLI artifact requires analysis, snapshot, and benchmark_projection objects"
+            "FAS CLI artifact requires analysis, snapshot, and "
+            "benchmark_projection objects"
         )
     if not isinstance(root_findings, list):
         raise FASAdapterError("FAS CLI artifact findings must be a list")
