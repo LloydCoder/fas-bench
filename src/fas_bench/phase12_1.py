@@ -80,9 +80,7 @@ def phase12_1_gate(records: Sequence[ReviewRecord]) -> dict:
         if not isinstance(record, ReviewRecord):
             errors.append(f"record-{index}: review record must be a ReviewRecord")
             continue
-        errors.extend(
-            f"{record.evaluator_id}: {error}" for error in record.validate()
-        )
+        errors.extend(f"{record.evaluator_id}: {error}" for error in record.validate())
         if record.status == "COMPLETE":
             complete += 1
         else:
