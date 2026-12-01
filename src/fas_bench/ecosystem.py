@@ -184,23 +184,45 @@ class ProvenanceEdge:
 
 def provenance_gate(edges: list[ProvenanceEdge]) -> dict:
     errors: list[str] = []
-    for edge in edges:
+    if not isinstance(edges, list) or not edges:
+        return {
+            "phase": "21",
+            "status": "FAIL",
+            "edge_count": 0 if not isinstance(edges, list) else len(edges),
+            "errors": ["provenance graph must contain at least one edge"],
+            "attestation_model": "content-addressed",
+            "automatic_release_authority": False,
+        }
+
+    valid_edges: list[ProvenanceEdge] = []
+    for index, edge in enumerate(edges, start=1):
+        if not isinstance(edge, ProvenanceEdge):
+            errors.append(f"edge-{index}: provenance edge must be a ProvenanceEdge")
+            continue
         if not all(
             isinstance(value, str) and value.strip()
             for value in (edge.source, edge.target, edge.relation, edge.actor)
         ):
             errors.append("provenance edges require non-empty source, target, relation, and actor")
+            continue
         if not _valid_digest(edge.digest):
             errors.append("provenance edge digest must be a lowercase SHA-256 digest")
+            continue
         if edge.source == edge.target:
             errors.append("provenance edge source and target must differ")
-    keys = {(e.source, e.target, e.relation) for e in edges}
-    if len(keys) != len(edges):
+            continue
+        valid_edges.append(edge)
+
+    keys = {(edge.source, edge.target, edge.relation) for edge in valid_edges}
+    if len(keys) != len(valid_edges):
         errors.append("duplicate provenance edge")
 
     adjacency: dict[str, set[str]] = {}
-    for edge in edges:
+    undirected: dict[str, set[str]] = {}
+    for edge in valid_edges:
         adjacency.setdefault(edge.source, set()).add(edge.target)
+        undirected.setdefault(edge.source, set()).add(edge.target)
+        undirected.setdefault(edge.target, set()).add(edge.source)
 
     visiting: set[str] = set()
     visited: set[str] = set()
@@ -220,9 +242,22 @@ def provenance_gate(edges: list[ProvenanceEdge]) -> dict:
     if any(has_cycle(node) for node in adjacency):
         errors.append("provenance graph must be acyclic")
 
+    if undirected:
+        start = next(iter(undirected))
+        connected: set[str] = set()
+        pending = [start]
+        while pending:
+            node = pending.pop()
+            if node in connected:
+                continue
+            connected.add(node)
+            pending.extend(undirected.get(node, set()) - connected)
+        if connected != set(undirected):
+            errors.append("provenance graph must be connected")
+
     return {
         "phase": "21",
-        "status": "PASS" if edges and not errors else "FAIL",
+        "status": "PASS" if valid_edges and not errors else "FAIL",
         "edge_count": len(edges),
         "errors": sorted(set(errors)),
         "attestation_model": "content-addressed",
