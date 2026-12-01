@@ -29,3 +29,5 @@ Agreement statistics cannot turn a candidate-controlled label into ground truth.
 ## Deterministic bootstrap seed
 
 Bootstrap sample count and seed are validated as non-boolean integers. This prevents booleans, floats, strings, and null values from entering the deterministic resampling contract.
+
+Bootstrap observations must be finite non-boolean numeric values, and inter-rater agreement labels must be non-empty strings. Invalid inputs raise an explicit validation error before statistical calculations.
