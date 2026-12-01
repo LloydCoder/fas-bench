@@ -51,7 +51,14 @@ def test_evaluation_row_rejects_non_finite_or_non_numeric_confidence(confidence)
 
 @pytest.mark.parametrize(
     ("successes", "trials", "z"),
-    [(True, 10, 1.96), (1, False, 1.96), (1.5, 10, 1.96), (1, 10, float("nan")), (1, 10, float("inf")), (1, 10, True)],
+    [
+        (True, 10, 1.96),
+        (1, False, 1.96),
+        (1.5, 10, 1.96),
+        (1, 10, float("nan")),
+        (1, 10, float("inf")),
+        (1, 10, True),
+    ],
 )
 def test_wilson_rejects_invalid_counts_and_z(successes, trials, z):
     with pytest.raises(ValueError):
@@ -60,8 +67,16 @@ def test_wilson_rejects_invalid_counts_and_z(successes, trials, z):
 
 @pytest.mark.parametrize(
     ("iterations", "seed", "confidence"),
-    [(1.5, 0, 0.95), (True, 0, 0.95), (10, True, 0.95), (10, 0, float("nan")), (10, 0, float("inf"))],
+    [
+        (1.5, 0, 0.95),
+        (True, 0, 0.95),
+        (10, True, 0.95),
+        (10, 0, float("nan")),
+        (10, 0, float("inf")),
+    ],
 )
 def test_bootstrap_rejects_invalid_control_parameters(iterations, seed, confidence):
     with pytest.raises(ValueError):
-        bootstrap_accuracy_interval(_rows(), iterations=iterations, seed=seed, confidence=confidence)
+        bootstrap_accuracy_interval(
+            _rows(), iterations=iterations, seed=seed, confidence=confidence
+        )
