@@ -137,9 +137,7 @@ def validate_observation(record: dict[str, Any]) -> list[str]:
     else:
         for index, item in enumerate(evidence):
             if not _safe_relative_path(item.get("path")):
-                errors.append(
-                    f"evidence[{index}].path must be a safe relative artifact path"
-                )
+                errors.append(f"evidence[{index}].path must be a safe relative artifact path")
             if not _valid_digest(item.get("sha256")):
                 errors.append(f"evidence[{index}].sha256 must be a lowercase SHA-256 digest")
     if isinstance(status, str) and status in {"PASS", "FAIL"} and not evidence:
