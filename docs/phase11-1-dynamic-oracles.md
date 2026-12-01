@@ -45,3 +45,9 @@ The gate deliberately does not claim:
 - final benchmark ground-truth validity.
 
 Those claims require the later validation and independent-review phases.
+
+## Observation integrity validation
+
+Every oracle observation must use declared observation/status values, lowercase SHA-256 digests for input, artifact manifest, policy, and environment identities, and a timezone-aware ISO-8601 observation timestamp. PASS/FAIL evidence entries require a non-empty artifact path and a valid SHA-256 digest. Malformed records and evidence fail closed without becoming authoritative benchmark verdicts.
+
+Evidence artifact paths must be safe relative paths: absolute POSIX/Windows paths, drive-qualified paths, traversal segments, dot segments, and NUL-containing paths are rejected before downstream artifact handling.
