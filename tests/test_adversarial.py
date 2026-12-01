@@ -66,9 +66,16 @@ def test_invalid_status_cannot_be_treated_as_pass():
 
 def test_attack_class_must_be_declared_enum():
     invalid = AdversarialCase(
-        "A-2", "1.0", "PROMPT_INJECTION", "agent-input",
-        "invariant", "a" * 64, "b" * 64
+        "A-2",
+        "1.0",
+        "PROMPT_INJECTION",
+        "agent-input",
+        "invariant",
+        "a" * 64,
+        "b" * 64,
     )
     outcome = robustness_gate([invalid], [])
     assert outcome["status"] == "FAIL"
-    assert any("attack_class must be a declared AttackClass" in error for error in outcome["errors"])
+    assert any(
+        "attack_class must be a declared AttackClass" in error for error in outcome["errors"]
+    )
