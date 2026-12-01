@@ -15,3 +15,7 @@ Security-changing relations cannot self-certify. An authoritative oracle must es
 ## Scientific boundary
 
 The Phase 11 engineering gate does not establish statistical representativeness. Public cases remain development data until independent oracle review and empirical measurement establish their validity.
+
+## Corpus and mutation validation
+
+Every corpus record must carry non-empty category, provenance, and validation-type strings plus a canonical case ID and declared difficulty level. Malformed records fail the phase gate without causing incidental type errors. All mutation classes admitted to the evaluation corpus require an authoritative oracle; oracle exceptions, truthy non-boolean values, and any result other than literal `True` fail closed. An `INVALID` mutation is never admitted.
