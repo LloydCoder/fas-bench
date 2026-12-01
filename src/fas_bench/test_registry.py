@@ -158,11 +158,7 @@ def lifecycle_transition_allowed(current: TestLifecycle, target: TestLifecycle) 
 
 
 def coverage_matrix(specs: list[TestSpec]) -> Mapping[str, int]:
-    invalid = [
-        error
-        for spec in specs
-        for error in validate_test_spec(spec)
-    ]
+    invalid = [error for spec in specs for error in validate_test_spec(spec)]
     if invalid:
         raise ValueError(f"invalid test specification: {'; '.join(invalid)}")
     result: dict[str, int] = {}
