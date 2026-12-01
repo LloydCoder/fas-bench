@@ -104,13 +104,20 @@ def adapt_fas_output(
     for index, finding in enumerate(projected_findings):
         if not isinstance(finding, Mapping):
             raise FASAdapterError(f"FAS finding {index} must be an object")
-        finding_id = _required_string(finding.get("id") or finding.get("finding_id"), f"findings[{index}].id")
+        finding_id = _required_string(
+            finding.get("id") or finding.get("finding_id"), f"findings[{index}].id"
+        )
         if finding_id in seen_ids:
             raise FASAdapterError(f"duplicate FAS finding ID: {finding_id}")
         seen_ids.add(finding_id)
         evidence_ids = finding.get("supporting_evidence_ids") or finding.get("evidence_ids") or []
-        if not isinstance(evidence_ids, list) or not evidence_ids:
+        if (
+            not isinstance(evidence_ids, list)
+            or not evidence_ids
+            or any(not isinstance(item, str) or not item.strip() for item in evidence_ids)
+        ):
             raise FASAdapterError(f"FAS finding {finding_id} is missing supporting evidence")
+    if projected_findings:
         raise FASAdapterError(
             "non-empty FAS findings cannot be mapped losslessly: the projection does not include "
             "the referenced evidence objects and structured claims"
