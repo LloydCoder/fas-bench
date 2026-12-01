@@ -268,14 +268,6 @@ def test_explicit_unknown_abstention_is_evaluated_without_fabricating_a_finding(
     submission["claims"] = []
     submission["evidence"] = []
     submission["attack_paths"] = []
-    submission["attack_graph"] = {
-        "graph_id": "G-FAS-001",
-        "benchmark_version": "0.1.0",
-        "schema_version": "0.1",
-        "nodes": [],
-        "edges": [],
-        "paths": [],
-    }
     submission["verdict"] = {
         "benchmark_version": "0.1.0",
         "schema_version": "0.1",
