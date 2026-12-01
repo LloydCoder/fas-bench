@@ -95,3 +95,15 @@ def test_private_corpus_rejects_unknown_access_policy():
     )
     finding = ContaminationFinding(c.corpus_id, ContaminationStatus.CLEAN, "review", "b" * 64)
     assert contamination_gate(c, [finding])["status"] == "FAIL"
+
+
+def test_non_string_temporal_cutoff_fails_closed():
+    c = CorpusSet(
+        "official-v1",
+        "1.0.0",
+        CorpusVisibility.PRIVATE_OFFICIAL,
+        ("a" * 64,),
+        "restricted",
+        20260101,
+    )
+    assert contamination_gate(c, [])["status"] == "FAIL"
