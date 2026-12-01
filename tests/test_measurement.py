@@ -74,7 +74,10 @@ def test_bootstrap_rejects_non_integer_seed(seed):
         deterministic_bootstrap([0.0, 1.0], samples=10, seed=seed)
 
 
-@pytest.mark.parametrize("values", [["1.0", 2.0], [True, 0.5], [float("nan"), 1.0], [float("inf"), 0.0]])
+@pytest.mark.parametrize(
+    "values",
+    [["1.0", 2.0], [True, 0.5], [float("nan"), 1.0], [float("inf"), 0.0]],
+)
 def test_bootstrap_rejects_non_finite_or_non_numeric_values(values):
     with pytest.raises(ValueError):
         deterministic_bootstrap(values, samples=10, seed=1)
