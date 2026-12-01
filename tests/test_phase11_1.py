@@ -34,3 +34,30 @@ def test_dynamic_oracle_gate_is_not_ground_truth_authority():
     assert result["status"] == "PASS"
     assert result["oracle_self_certifies_ground_truth"] is False
     assert result["requires_secure_execution_provider"] is True
+
+
+def test_dynamic_oracle_requires_sha256_digests():
+    errors = validate_observation(_observation(input_digest="not-a-digest"))
+    assert "input_digest must be a lowercase SHA-256 digest" in errors
+
+
+def test_dynamic_oracle_requires_timezone_aware_timestamp():
+    errors = validate_observation(_observation(observed_at="2026-10-01T00:00:00"))
+    assert "observed_at must be an ISO-8601 timestamp with timezone" in errors
+
+
+def test_dynamic_oracle_requires_evidence_path_and_digest():
+    errors = validate_observation(_observation(evidence=[{"path": "", "sha256": "bad"}]))
+    assert "evidence[0].path must be a non-empty string" in errors
+    assert "evidence[0].sha256 must be a lowercase SHA-256 digest" in errors
+
+
+def test_dynamic_oracle_rejects_unhashable_status_without_raising():
+    errors = validate_observation(_observation(status=[]))
+    assert "invalid oracle status" in errors
+
+
+def test_dynamic_oracle_gate_rejects_non_mapping_record():
+    result = dynamic_oracle_gate([None])
+    assert result["status"] == "FAIL"
+    assert any("oracle observation must be an object" in error for error in result["errors"])
