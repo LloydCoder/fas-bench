@@ -25,3 +25,7 @@ reliability research.
 
 Reference ratings and benchmark oracles remain separate from candidate output.
 Agreement statistics cannot turn a candidate-controlled label into ground truth.
+
+## Deterministic bootstrap seed
+
+Bootstrap sample count and seed are validated as non-boolean integers. This prevents booleans, floats, strings, and null values from entering the deterministic resampling contract.
