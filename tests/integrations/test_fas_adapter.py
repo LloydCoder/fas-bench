@@ -70,6 +70,7 @@ def test_real_partial_fas_output_maps_to_explicit_unknown_without_fabrication():
     assert submission["claims"] == []
     assert submission["evidence"] == []
     assert submission["attack_paths"] == []
+    assert "attack_graph" not in submission
     assert submission["metadata"]["fas_output_sha256"] == hashlib.sha256(raw).hexdigest()
     assert submission["metadata"]["fas_repository_commit"] == FAS_COMMIT
     assert validate(submission, "submission").status == "VALID"
