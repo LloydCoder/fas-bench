@@ -33,7 +33,7 @@ def _valid_digest(value: str) -> bool:
 
 
 def _valid_temporal_cutoff(value: str | None) -> bool:
-    if not value:
+    if not isinstance(value, str) or not value.strip():
         return False
     try:
         datetime.fromisoformat(value.replace("Z", "+00:00"))
