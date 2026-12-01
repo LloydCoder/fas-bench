@@ -122,9 +122,7 @@ def validate_observation(record: dict[str, Any]) -> list[str]:
             if not isinstance(item.get("path"), str) or not item.get("path", "").strip():
                 errors.append(f"evidence[{index}].path must be a non-empty string")
             if not _valid_digest(item.get("sha256")):
-                errors.append(
-                    f"evidence[{index}].sha256 must be a lowercase SHA-256 digest"
-                )
+                errors.append(f"evidence[{index}].sha256 must be a lowercase SHA-256 digest")
     if isinstance(status, str) and status in {"PASS", "FAIL"} and not evidence:
         errors.append("PASS/FAIL observations require independently inspectable evidence")
     return sorted(set(errors))
