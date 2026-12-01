@@ -33,3 +33,7 @@ The Phase 12.1 gate verifies the review-record contract. It does not fabricate
 external reviewers, agreement, replication results, or scientific validity.
 The output therefore explicitly records that no external-validation claim is
 made by the implementation itself.
+
+## Review-record acceptance
+
+A review record is accepted only when evaluator identity is non-empty, independence and blinding are explicitly true, case count is a positive non-boolean integer, methodology and environment identities are lowercase SHA-256 digests, and the status is declared. The phase gate passes only when every supplied reviewer record is COMPLETE; INCOMPLETE and REJECTED records remain visible failures. The gate still does not claim external scientific validation without independent evidence.
