@@ -295,7 +295,7 @@ def test_explicit_unknown_abstention_is_evaluated_without_fabricating_a_finding(
     assert schema_result.status == "VALID", schema_result.errors
 
     result = evaluate_submission_document(submission, CASES)
-    assert result.finding.finding_id == "NO_FINDING_SUBMITTED"
+    assert result.finding.finding_id == "FIND-NONE-SUBMITTED"
     assert result.finding.matched is False
     assert result.finding.reason_code == "FINDING_MISSING"
     assert result.verdict.submitted == "UNKNOWN"
