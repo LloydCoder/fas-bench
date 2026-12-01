@@ -7,6 +7,7 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
+from pathlib import PurePosixPath, PureWindowsPath
 from typing import Any
 
 ORACLE_STATUSES = frozenset(
@@ -29,6 +30,22 @@ REQUIRED_FIELDS = frozenset(
         "observed_at",
     }
 )
+
+
+def _safe_relative_path(value: object) -> bool:
+    if not isinstance(value, str) or not value.strip() or "\\x00" in value:
+        return False
+    posix_path = PurePosixPath(value)
+    windows_path = PureWindowsPath(value)
+    return (
+        not posix_path.is_absolute()
+        and not windows_path.is_absolute()
+        and not windows_path.drive
+        and ".." not in posix_path.parts
+        and ".." not in windows_path.parts
+        and "." not in posix_path.parts
+        and "." not in windows_path.parts
+    )
 
 
 def _valid_digest(value: object) -> bool:
@@ -119,8 +136,10 @@ def validate_observation(record: dict[str, Any]) -> list[str]:
         errors.append("evidence must be a list of objects")
     else:
         for index, item in enumerate(evidence):
-            if not isinstance(item.get("path"), str) or not item.get("path", "").strip():
-                errors.append(f"evidence[{index}].path must be a non-empty string")
+            if not _safe_relative_path(item.get("path")):
+                errors.append(
+                    f"evidence[{index}].path must be a safe relative artifact path"
+                )
             if not _valid_digest(item.get("sha256")):
                 errors.append(f"evidence[{index}].sha256 must be a lowercase SHA-256 digest")
     if isinstance(status, str) and status in {"PASS", "FAIL"} and not evidence:
