@@ -79,7 +79,8 @@ class SubmissionManifest:
             "submission_digest",
             "adapter_version",
         ):
-            if not getattr(self, name):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
                 errors.append(f"{name} is required")
         for name in (
             "configuration_digest",
@@ -116,7 +117,8 @@ class ResultRecord:
             "evaluator_digest",
             "provenance_identity",
         ):
-            if not getattr(self, name):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
                 errors.append(f"{name} is required")
         for name in (
             "benchmark_digest",
@@ -129,6 +131,8 @@ class ResultRecord:
             errors.append("submission_identity must be a lowercase SHA-256 digest")
         if not _valid_digest(self.provenance_identity):
             errors.append("provenance_identity must be a lowercase SHA-256 digest")
+        if not isinstance(self.status, ResultStatus):
+            errors.append("status must be a declared ResultStatus")
         if (
             not isinstance(self.score, (int, float))
             or isinstance(self.score, bool)
@@ -136,14 +140,22 @@ class ResultRecord:
             or not 0.0 <= self.score <= 1.0
         ):
             errors.append("score must be a finite numeric value within [0,1]")
-        if len(self.confidence_interval) != 2 or not all(
-            math.isfinite(value) for value in self.confidence_interval
+
+        interval = self.confidence_interval
+        if not isinstance(interval, (tuple, list)) or len(interval) != 2:
+            errors.append("confidence interval must contain two finite numeric values")
+        elif any(
+            not isinstance(value, (int, float))
+            or isinstance(value, bool)
+            or not math.isfinite(value)
+            for value in interval
         ):
-            errors.append("confidence interval must contain two finite values")
+            errors.append("confidence interval must contain two finite numeric values")
         else:
-            low, high = self.confidence_interval
+            low, high = interval
             if not 0.0 <= low <= high <= 1.0:
-                errors.append("confidence interval must be within [0,1]")
+                errors.append("confidence interval must be ordered and within [0,1]")
+
         if self.cost is not None and (
             not isinstance(self.cost, (int, float))
             or isinstance(self.cost, bool)
