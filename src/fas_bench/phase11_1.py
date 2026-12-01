@@ -4,11 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
-
-from collections.abc import Mapping
 
 ORACLE_STATUSES = frozenset(
     {"PASS", "FAIL", "INCONCLUSIVE", "INFRASTRUCTURE_FAILURE", "POLICY_VIOLATION"}
@@ -126,7 +125,7 @@ def validate_observation(record: dict[str, Any]) -> list[str]:
                 errors.append(
                     f"evidence[{index}].sha256 must be a lowercase SHA-256 digest"
                 )
-    if status in {"PASS", "FAIL"} and not evidence:
+    if isinstance(status, str) and status in {"PASS", "FAIL"} and not evidence:
         errors.append("PASS/FAIL observations require independently inspectable evidence")
     return sorted(set(errors))
 
