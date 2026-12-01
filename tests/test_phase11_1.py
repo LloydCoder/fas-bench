@@ -66,4 +66,6 @@ def test_dynamic_oracle_gate_rejects_non_mapping_record():
 def test_dynamic_oracle_rejects_absolute_and_traversal_evidence_paths():
     for path in ("/etc/passwd", "../secret.txt", "C:\\Windows\\system.ini"):
         errors = validate_observation(_observation(evidence=[{"path": path, "sha256": "e" * 64}]))
-        assert any("evidence[0].path must be a safe relative artifact path" in error for error in errors)
+        assert any(
+            "evidence[0].path must be a safe relative artifact path" in error for error in errors
+        )
