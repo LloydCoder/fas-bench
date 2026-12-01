@@ -58,6 +58,9 @@ class TestSpec:
     source_digest: str = ""
 
     def canonical(self) -> dict:
+        errors = validate_test_spec(self)
+        if errors:
+            raise ValueError(f"invalid test specification: {'; '.join(errors)}")
         data = asdict(self)
         data["lifecycle"] = (
             self.lifecycle.value
@@ -76,6 +79,8 @@ class TestSpec:
 
 
 def validate_test_spec(spec: TestSpec) -> list[str]:
+    if not isinstance(spec, TestSpec):
+        return ["test spec must be a TestSpec"]
     errors: list[str] = []
     required = (
         "test_id",
@@ -95,10 +100,18 @@ def validate_test_spec(spec: TestSpec) -> list[str]:
         ("evidence_requirements", spec.evidence_requirements),
         ("prerequisites", spec.prerequisites),
     ):
+        if not isinstance(values, tuple):
+            errors.append(f"{name} must be a tuple of non-empty strings")
+            continue
         if any(not isinstance(value, str) or not value.strip() for value in values):
             errors.append(f"{name} entries must be non-empty strings")
-        if len(values) != len(set(values)):
+        elif len(values) != len(set(values)):
             errors.append(f"{name} must not contain duplicates")
+
+    if spec.primary_category not in CATEGORIES:
+        errors.append("primary_category must be a declared benchmark category")
+    if spec.difficulty not in DIFFICULTY_LEVELS:
+        errors.append("difficulty must be a declared benchmark difficulty")
 
     if not spec.evidence_requirements:
         errors.append("evidence_requirements must not be empty")
@@ -113,15 +126,20 @@ def validate_test_spec(spec: TestSpec) -> list[str]:
 
 
 def registry_validate(specs: list[TestSpec]) -> dict:
-    errors = [
-        f"{spec.test_id}@{spec.version}: {err}"
-        for spec in specs
-        for err in validate_test_spec(spec)
-    ]
-    versions = [(spec.test_id, spec.version) for spec in specs]
+    errors: list[str] = []
+    valid_specs: list[TestSpec] = []
+    for index, spec in enumerate(specs, start=1):
+        spec_errors = validate_test_spec(spec)
+        identifier = (
+            f"{spec.test_id}@{spec.version}" if isinstance(spec, TestSpec) else f"record-{index}"
+        )
+        errors.extend(f"{identifier}: {error}" for error in spec_errors)
+        if not spec_errors:
+            valid_specs.append(spec)
+    versions = [(spec.test_id, spec.version) for spec in valid_specs]
     if len(versions) != len(set(versions)):
         errors.append("duplicate test_id/version")
-    identities = [spec.identity() for spec in specs]
+    identities = [spec.identity() for spec in valid_specs]
     if len(identities) != len(set(identities)):
         errors.append("duplicate test identity")
     return {
@@ -134,10 +152,19 @@ def registry_validate(specs: list[TestSpec]) -> dict:
 
 
 def lifecycle_transition_allowed(current: TestLifecycle, target: TestLifecycle) -> bool:
+    if not isinstance(current, TestLifecycle) or not isinstance(target, TestLifecycle):
+        return False
     return target in _ALLOWED_TRANSITIONS[current]
 
 
 def coverage_matrix(specs: list[TestSpec]) -> Mapping[str, int]:
+    invalid = [
+        error
+        for spec in specs
+        for error in validate_test_spec(spec)
+    ]
+    if invalid:
+        raise ValueError(f"invalid test specification: {'; '.join(invalid)}")
     result: dict[str, int] = {}
     for spec in specs:
         result[spec.primary_category] = result.get(spec.primary_category, 0) + 1
