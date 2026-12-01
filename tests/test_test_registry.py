@@ -14,8 +14,8 @@ def spec(
         version=version,
         title="registry test",
         objective="verify a security condition",
-        primary_category="C1",
-        difficulty="L2",
+        primary_category="C1_REACHABILITY",
+        difficulty="L2_MULTI_FUNCTION",
         oracle_type="STATIC",
         evidence_requirements=("source", "sink"),
         lifecycle=lifecycle,
@@ -68,7 +68,7 @@ def test_lifecycle_transitions_are_monotonic():
 
 
 def test_coverage_matrix_is_deterministic():
-    assert test_registry.coverage_matrix([spec(), spec("FAS-REG-002")]) == {"C1": 2}
+    assert test_registry.coverage_matrix([spec(), spec("FAS-REG-002")]) == {"C1_REACHABILITY": 2}
 
 
 def test_registry_rejects_malformed_requirement_containers_without_raising():
