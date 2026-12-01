@@ -74,7 +74,8 @@ def validate_case_record_shape(record: dict) -> list[str]:
         value = record.get(field)
         if not isinstance(value, str) or not value.strip():
             errors.append(f"{field} must be a non-empty string")
-    if record.get("difficulty") not in {
+    difficulty = record.get("difficulty")
+    if not isinstance(difficulty, str) or difficulty not in {
         "L1_LOCAL",
         "L2_MULTI_FUNCTION",
         "L3_MULTI_COMPONENT",
