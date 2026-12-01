@@ -496,7 +496,7 @@ def evaluate_submission_document(
     findings = sorted(submission.get("findings", []), key=lambda item: item["finding_id"])
     if not findings:
         finding_evaluation = FindingEvaluation(
-            finding_id="NO_FINDING_SUBMITTED",
+            finding_id="FIND-NONE-SUBMITTED",
             matched=False,
             category_supported=False,
             claims_supported=False,
