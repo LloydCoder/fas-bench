@@ -70,7 +70,9 @@ def test_real_partial_fas_output_maps_to_explicit_unknown_without_fabrication():
     assert submission["claims"] == []
     assert submission["evidence"] == []
     assert submission["attack_paths"] == []
-    assert submission["metadata"]["fas_output_sha256"] == hashlib.sha256(raw).hexdigest()
+    assert (
+        submission["metadata"]["fas_output_sha256"] == hashlib.sha256(raw).hexdigest()
+    )
     assert submission["metadata"]["fas_repository_commit"] == FAS_COMMIT
     assert validate(submission, "submission").status == "VALID"
 
@@ -97,7 +99,9 @@ def test_unsupported_fas_analysis_states_are_rejected(status):
 def test_missing_fas_commit_provenance_is_rejected():
     with pytest.raises(FASAdapterError, match="producer_commit"):
         adapt_fas_output(
-            _raw(producer_commit=None), case_id="FAS-001", fas_bench_commit=FAS_BENCH_COMMIT
+            _raw(producer_commit=None),
+            case_id="FAS-001",
+            fas_bench_commit=FAS_BENCH_COMMIT,
         )
 
 
@@ -114,7 +118,9 @@ def test_nonempty_fas_finding_without_evidence_is_rejected():
     finding = {"id": "finding-1", "title": "Example"}
     with pytest.raises(FASAdapterError, match="missing supporting evidence"):
         adapt_fas_output(
-            _raw(findings=[finding]), case_id="FAS-001", fas_bench_commit=FAS_BENCH_COMMIT
+            _raw(findings=[finding]),
+            case_id="FAS-001",
+            fas_bench_commit=FAS_BENCH_COMMIT,
         )
 
 
@@ -125,14 +131,20 @@ def test_duplicate_fas_finding_ids_are_rejected():
     ]
     with pytest.raises(FASAdapterError, match="duplicate FAS finding ID"):
         adapt_fas_output(
-            _raw(findings=findings), case_id="FAS-001", fas_bench_commit=FAS_BENCH_COMMIT
+            _raw(findings=findings),
+            case_id="FAS-001",
+            fas_bench_commit=FAS_BENCH_COMMIT,
         )
 
 
 def test_fas_findings_with_evidence_refs_are_not_lossily_mapped():
     finding = {"id": "finding-1", "supporting_evidence_ids": ["evidence-1"]}
     with pytest.raises(FASAdapterError, match="cannot be mapped losslessly"):
-        adapt_fas_output(_raw(findings=[finding]), case_id="FAS-001", fas_bench_commit=FAS_BENCH_COMMIT)
+        adapt_fas_output(
+            _raw(findings=[finding]),
+            case_id="FAS-001",
+            fas_bench_commit=FAS_BENCH_COMMIT,
+        )
 
 
 def test_incompatible_case_and_bench_commit_are_rejected():
