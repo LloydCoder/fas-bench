@@ -70,17 +70,13 @@ def test_real_partial_fas_output_maps_to_explicit_unknown_without_fabrication():
     assert submission["claims"] == []
     assert submission["evidence"] == []
     assert submission["attack_paths"] == []
-    assert (
-        submission["metadata"]["fas_output_sha256"] == hashlib.sha256(raw).hexdigest()
-    )
+    assert submission["metadata"]["fas_output_sha256"] == hashlib.sha256(raw).hexdigest()
     assert submission["metadata"]["fas_repository_commit"] == FAS_COMMIT
     assert validate(submission, "submission").status == "VALID"
 
 
 def test_incompatible_projection_schema_is_rejected():
-    with pytest.raises(
-        FASAdapterError, match="unsupported FAS benchmark projection schema"
-    ):
+    with pytest.raises(FASAdapterError, match="unsupported FAS benchmark projection schema"):
         adapt_fas_output(
             _raw(schema_version="2.0"),
             case_id="FAS-001",
@@ -91,9 +87,7 @@ def test_incompatible_projection_schema_is_rejected():
 @pytest.mark.parametrize("status", ["FAILED", "CANCELLED", "COMPLETE", "UNKNOWN", ""])
 def test_unsupported_fas_analysis_states_are_rejected(status):
     with pytest.raises(FASAdapterError, match="unsupported FAS analysis status"):
-        adapt_fas_output(
-            _raw(status=status), case_id="FAS-001", fas_bench_commit=FAS_BENCH_COMMIT
-        )
+        adapt_fas_output(_raw(status=status), case_id="FAS-001", fas_bench_commit=FAS_BENCH_COMMIT)
 
 
 def test_missing_fas_commit_provenance_is_rejected():
@@ -156,9 +150,7 @@ def test_incompatible_case_and_bench_commit_are_rejected():
 
 def test_non_json_artifact_is_rejected():
     with pytest.raises(FASAdapterError, match="valid UTF-8 JSON"):
-        adapt_fas_output(
-            b"{broken", case_id="FAS-001", fas_bench_commit=FAS_BENCH_COMMIT
-        )
+        adapt_fas_output(b"{broken", case_id="FAS-001", fas_bench_commit=FAS_BENCH_COMMIT)
 
 
 def test_adapter_has_no_runtime_fas_dependency():
