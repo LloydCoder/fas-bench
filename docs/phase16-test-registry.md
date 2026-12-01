@@ -25,3 +25,7 @@ Phase 13.1.
 
 A registry improves traceability and coverage accounting; it does not by itself
 establish that a test population is representative or statistically valid.
+
+## Registry input integrity
+
+Test specifications are validated before canonicalization, identity hashing, duplicate detection, or coverage aggregation. Requirement collections must be tuples of non-empty strings; categories and difficulty values must be declared benchmark enums. Malformed records return validation failures or explicit `ValueError` from identity/coverage APIs rather than causing incidental exceptions or entering the registry.
