@@ -66,3 +66,9 @@ def test_measurement_rejects_malformed_numeric_types():
 def test_bootstrap_rejects_boolean_values():
     with pytest.raises(ValueError):
         deterministic_bootstrap([True, False])
+
+
+@pytest.mark.parametrize("seed", [True, 1.5, "1", None])
+def test_bootstrap_rejects_non_integer_seed(seed):
+    with pytest.raises(ValueError):
+        deterministic_bootstrap([0.0, 1.0], samples=10, seed=seed)
