@@ -1,0 +1,94 @@
+name: Pinned FAS Integration
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pinned-fas-output:
+    name: Pinned FAS CLI → independent FAS-Bench evaluation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FAS_PIN: 2fcbb2494c90b1596e569975cdda07101a7884ad
+      FAS_BUILD_COMMIT: 2fcbb2494c90b1596e569975cdda07101a7884ad
+    steps:
+      - name: Checkout FAS-Bench
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Checkout pinned FAS
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: LloydCoder/fas
+          ref: 2fcbb2494c90b1596e569975cdda07101a7884ad
+          path: fas
+          persist-credentials: false
+
+      - name: Verify pinned FAS source identity
+        run: test "$(git -C fas rev-parse HEAD)" = "$FAS_PIN"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            fas/pyproject.toml
+
+      - name: Install independent tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ./fas
+          python -m pip install -e ".[dev]"
+
+      - name: Produce real FAS CLI artifact
+        shell: bash
+        run: |
+          mkdir -p /tmp/fas-target
+          printf 'def safe_entry(value: str) -> str:\n    return value.strip()\n' > /tmp/fas-target/app.py
+          set +e
+          FAS_BUILD_COMMIT="$FAS_PIN" fas --format json analyze /tmp/fas-target > /tmp/fas-cli-output.json
+          fas_status=$?
+          set -e
+          test "$fas_status" -eq 2
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          artifact = json.loads(Path("/tmp/fas-cli-output.json").read_text(encoding="utf-8"))
+          assert artifact["analysis"]["status"] == "PARTIAL", artifact
+          assert artifact["benchmark_projection"]["provenance"]["producer_commit"] == "2fcbb2494c90b1596e569975cdda07101a7884ad"
+          assert artifact["findings"] == []
+          PY
+
+      - name: Adapt without inventing claims or evidence
+        run: |
+          python -m fas_bench.integrations.fas_adapter \
+            --input /tmp/fas-cli-output.json \
+            --output /tmp/fas-bench-submission.json \
+            --case-id FAS-001 \
+            --fas-bench-commit "$(git rev-parse HEAD)"
+
+      - name: Validate through independent FAS-Bench schema and semantics
+        run: fas-bench validate /tmp/fas-bench-submission.json --schema submission
+
+      - name: Evaluate through independent FAS-Bench evaluator
+        run: |
+          fas-bench evaluate finding \
+            --case FAS-001 \
+            --submission /tmp/fas-bench-submission.json \
+            --json > /tmp/fas-bench-evaluation.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("/tmp/fas-bench-evaluation.json").read_text(encoding="utf-8"))
+          assert result["validity"] == "VALID", result
+          assert result["finding_evaluation"]["reason_code"] == "FINDING_MISSING", result
+          assert result["verdict_evaluation"]["submitted"] == "UNKNOWN", result
+          assert result["verdict_evaluation"]["verdict_correct"] is False, result
+          assert result["verdict_evaluation"]["verdict_supported"] is False, result
+          PY
