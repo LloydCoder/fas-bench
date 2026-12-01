@@ -75,8 +75,11 @@ def validate_change_record(
     *,
     approval_verifier: Callable[[Mapping[str, object]], bool] | None = None,
 ) -> list[str]:
+    if not isinstance(record, Mapping):
+        return ["change record must be a mapping"]
     errors: list[str] = []
-    if record.get("change_class") not in CHANGE_CLASSES:
+    change_class = record.get("change_class")
+    if not isinstance(change_class, str) or change_class not in CHANGE_CLASSES:
         errors.append("invalid change_class")
     for field in ("rationale", "impact_assessment", "validation_evidence", "changelog_entry"):
         value = record.get(field)
