@@ -33,9 +33,7 @@ def test_gate_accepts_review_protocol_record():
 
 
 def test_review_requires_valid_sha256_methodology_and_environment():
-    result = phase12_1_gate(
-        [_reviewer(methodology_digest="bad", environment_digest="also-bad")]
-    )
+    result = phase12_1_gate([_reviewer(methodology_digest="bad", environment_digest="also-bad")])
     assert result["status"] == "FAIL"
 
 
@@ -47,9 +45,7 @@ def test_incomplete_or_rejected_review_cannot_pass_gate():
 
 
 def test_review_rejects_boolean_case_count_and_truthy_flags():
-    result = phase12_1_gate(
-        [_reviewer(case_count=True, independence="yes", blinded="yes")]
-    )
+    result = phase12_1_gate([_reviewer(case_count=True, independence="yes", blinded="yes")])
     assert result["status"] == "FAIL"
 
 
