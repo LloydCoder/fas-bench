@@ -1,3 +1,5 @@
+import pytest
+
 from fas_bench.phase12 import (
     EvaluationRow,
     benchmark_accuracy,
@@ -39,3 +41,27 @@ def test_phase12_report_does_not_claim_scientific_validation():
     assert result["status"] == "PASS"
     assert result["scientific_validation_claim"] is False
     assert benchmark_accuracy(_rows()) == 0.75
+
+
+@pytest.mark.parametrize("confidence", [float("nan"), float("inf"), True, "0.5"])
+def test_evaluation_row_rejects_non_finite_or_non_numeric_confidence(confidence):
+    row = EvaluationRow("system", "FAS-001", "CORRECT", confidence=confidence)
+    assert row.validate()
+
+
+@pytest.mark.parametrize(
+    ("successes", "trials", "z"),
+    [(True, 10, 1.96), (1, False, 1.96), (1.5, 10, 1.96), (1, 10, float("nan")), (1, 10, float("inf")), (1, 10, True)],
+)
+def test_wilson_rejects_invalid_counts_and_z(successes, trials, z):
+    with pytest.raises(ValueError):
+        wilson_interval(successes, trials, z)
+
+
+@pytest.mark.parametrize(
+    ("iterations", "seed", "confidence"),
+    [(1.5, 0, 0.95), (True, 0, 0.95), (10, True, 0.95), (10, 0, float("nan")), (10, 0, float("inf"))],
+)
+def test_bootstrap_rejects_invalid_control_parameters(iterations, seed, confidence):
+    with pytest.raises(ValueError):
+        bootstrap_accuracy_interval(_rows(), iterations=iterations, seed=seed, confidence=confidence)
