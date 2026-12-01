@@ -81,7 +81,10 @@ def test_private_public_access_policy_fails_closed_with_clean_assessment():
     finding = ContaminationFinding(c.corpus_id, ContaminationStatus.CLEAN, "review", "b" * 64)
     result = contamination_gate(c, [finding])
     assert result["status"] == "FAIL"
-    assert "private corpus access_policy must be restricted, authenticated, or offline" in result["errors"]
+    assert (
+        "private corpus access_policy must be restricted, authenticated, or offline"
+        in result["errors"]
+    )
 
 
 def test_private_corpus_rejects_unknown_access_policy():
