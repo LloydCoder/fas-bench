@@ -48,7 +48,7 @@ def test_dynamic_oracle_requires_timezone_aware_timestamp():
 
 def test_dynamic_oracle_requires_evidence_path_and_digest():
     errors = validate_observation(_observation(evidence=[{"path": "", "sha256": "bad"}]))
-    assert "evidence[0].path must be a non-empty string" in errors
+    assert "evidence[0].path must be a safe relative artifact path" in errors
     assert "evidence[0].sha256 must be a lowercase SHA-256 digest" in errors
 
 
