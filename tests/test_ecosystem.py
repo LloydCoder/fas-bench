@@ -99,3 +99,18 @@ def test_result_status_must_be_a_declared_enum(status):
 @pytest.mark.parametrize("interval", [None, (0.1,), ("low", 0.9), (0.9, 0.1), (0.0, 1.1)])
 def test_result_rejects_malformed_confidence_intervals(interval):
     assert "confidence interval" in " ".join(result_record(confidence_interval=interval).validate())
+
+
+def test_provenance_rejects_disconnected_components():
+    edges = [
+        ProvenanceEdge("source", "build", "PRODUCED", "a" * 64, "actor"),
+        ProvenanceEdge("evaluator", "result", "PRODUCED", "b" * 64, "actor"),
+    ]
+    result = provenance_gate(edges)
+    assert result["status"] == "FAIL"
+    assert "provenance graph must be connected" in result["errors"]
+
+
+def test_provenance_rejects_malformed_edge_types_without_raising():
+    edge = ProvenanceEdge([], "build", "PRODUCED", "a" * 64, "actor")
+    assert provenance_gate([edge])["status"] == "FAIL"

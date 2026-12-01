@@ -37,3 +37,11 @@ manufacture scientific or release approval.
 This contract is deliberately not a generic hosted agent runtime, security
 scanner, SIEM/SOAR, or candidate framework. FAS-Bench remains an independent
 measurement and verification layer.
+
+## Provenance graph connectivity
+
+A provenance graph must be a single connected, acyclic graph. Disconnected components cannot collectively attest one evaluation result because their identities are not joined by a verifiable lineage. Every edge must have non-empty source, target, relation, and actor values plus a lowercase SHA-256 digest; malformed edge objects fail closed.
+
+## Result-record validation
+
+Result records are accepted only when their status is a declared `ResultStatus` member. Confidence intervals must contain exactly two finite, non-boolean numeric values ordered within `[0, 1]`. Required result and submission identity fields must be non-empty strings; malformed values are reported as validation errors rather than accepted or allowed to fail through incidental type errors.
