@@ -51,8 +51,17 @@ jobs:
         run: |
           mkdir -p /tmp/fas-target
           printf 'def safe_entry(value: str) -> str:\n    return value.strip()\n' > /tmp/fas-target/app.py
+          cat > /tmp/fas-config.json <<'JSON'
+          {
+            "database_url": "sqlite:////tmp/fas.db",
+            "object_store_path": "/tmp/fas-objects"
+          }
+          JSON
           set +e
-          FAS_BUILD_COMMIT="$FAS_PIN" fas --format json analyze /tmp/fas-target > /tmp/fas-cli-output.json
+          FAS_BUILD_COMMIT="$FAS_PIN" python -m fas.cli \
+            --config /tmp/fas-config.json \
+            --format json \
+            analyze /tmp/fas-target > /tmp/fas-cli-output.json
           fas_status=$?
           set -e
           test "$fas_status" -eq 2
