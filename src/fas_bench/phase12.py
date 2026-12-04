@@ -22,22 +22,44 @@ class EvaluationRow:
 
     def validate(self) -> list[str]:
         errors: list[str] = []
-        if not self.system_id or not self.case_id:
-            errors.append("system_id and case_id must be non-empty")
-        if self.outcome not in VALID_OUTCOMES:
+        if (
+            not isinstance(self.system_id, str)
+            or not self.system_id.strip()
+            or not isinstance(self.case_id, str)
+            or not self.case_id.strip()
+        ):
+            errors.append("system_id and case_id must be non-empty strings")
+        if not isinstance(self.outcome, str) or self.outcome not in VALID_OUTCOMES:
             errors.append("outcome must be CORRECT or INCORRECT")
-        if not self.stratum:
-            errors.append("stratum must be non-empty")
-        if self.confidence is not None and not 0.0 <= self.confidence <= 1.0:
-            errors.append("confidence must be between 0 and 1")
+        if not isinstance(self.stratum, str) or not self.stratum.strip():
+            errors.append("stratum must be a non-empty string")
+        if self.confidence is not None and (
+            not isinstance(self.confidence, (int, float))
+            or isinstance(self.confidence, bool)
+            or not math.isfinite(self.confidence)
+            or not 0.0 <= self.confidence <= 1.0
+        ):
+            errors.append("confidence must be a finite numeric value between 0 and 1")
         return errors
 
 
 def wilson_interval(
     successes: int, trials: int, z: float = 1.959963984540054
 ) -> tuple[float, float]:
-    if trials <= 0 or successes < 0 or successes > trials:
-        raise ValueError("invalid binomial counts")
+    if (
+        not isinstance(successes, int)
+        or isinstance(successes, bool)
+        or not isinstance(trials, int)
+        or isinstance(trials, bool)
+        or trials <= 0
+        or successes < 0
+        or successes > trials
+        or not isinstance(z, (int, float))
+        or isinstance(z, bool)
+        or not math.isfinite(z)
+        or z <= 0
+    ):
+        raise ValueError("invalid binomial counts or confidence multiplier")
     p = successes / trials
     denominator = 1.0 + z * z / trials
     centre = (p + z * z / (2 * trials)) / denominator
@@ -58,7 +80,18 @@ def bootstrap_accuracy_interval(
     seed: int = 0,
     confidence: float = 0.95,
 ) -> tuple[float, float]:
-    if not rows or iterations < 1 or not 0.0 < confidence < 1.0:
+    if (
+        not rows
+        or not isinstance(iterations, int)
+        or isinstance(iterations, bool)
+        or iterations < 1
+        or not isinstance(seed, int)
+        or isinstance(seed, bool)
+        or not isinstance(confidence, (int, float))
+        or isinstance(confidence, bool)
+        or not math.isfinite(confidence)
+        or not 0.0 < confidence < 1.0
+    ):
         raise ValueError("invalid bootstrap parameters")
     rng = random.Random(seed)
     values: list[float] = []
@@ -99,8 +132,8 @@ def stratified_accuracy(
 
 
 def calibration_error(rows: Iterable[EvaluationRow], bins: int = 10) -> float:
-    if bins < 1:
-        raise ValueError("bins must be positive")
+    if not isinstance(bins, int) or isinstance(bins, bool) or bins < 1:
+        raise ValueError("bins must be a positive integer")
     scored = [row for row in rows if row.confidence is not None]
     if not scored:
         raise ValueError("confidence values are required")
