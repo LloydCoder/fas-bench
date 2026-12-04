@@ -7,13 +7,13 @@ from fas_bench.scenarios import (
 )
 
 
-def scenario(events=()):
+def scenario(events=(), max_turns=4):
     env = EnvironmentSnapshot("env-1", "linux", "a" * 64, "b" * 64, "c" * 64, "DENY")
-    return EvaluationScenario("S-1", "1.0", "d" * 64, env, tuple(events), 4)
+    return EvaluationScenario("S-1", "1.0", "d" * 64, env, tuple(events), max_turns)
 
 
-def event(sequence=0, environment_id="env-1"):
-    return InteractionEvent(sequence, EventKind.OBSERVATION, "agent", "e" * 64, environment_id)
+def event(sequence=0, environment_id="env-1", kind=EventKind.OBSERVATION, turn=0):
+    return InteractionEvent(sequence, kind, "agent", "e" * 64, environment_id, turn)
 
 
 def test_scenario_identity_is_stable():
@@ -44,13 +44,20 @@ def test_valid_scenario_passes():
 
 
 def test_event_turn_is_bounded():
-    invalid = scenario((event(),))
-    invalid = EvaluationScenario(
-        invalid.scenario_id,
-        invalid.version,
-        invalid.initial_state_digest,
-        invalid.environment,
-        (InteractionEvent(0, EventKind.OBSERVATION, "agent", "e" * 64, "env-1", 4),),
-        invalid.max_turns,
-    )
-    assert scenario_gate([invalid])["status"] == "FAIL"
+    assert scenario_gate([scenario((event(turn=4),))])["status"] == "FAIL"
+
+
+def test_event_kind_must_be_declared_enum():
+    outcome = scenario_gate([scenario((event(kind="OBSERVATION"),))])
+    assert outcome["status"] == "FAIL"
+    assert any("kind must be a declared EventKind" in error for error in outcome["errors"])
+
+
+def test_max_turns_must_be_non_boolean_positive_integer():
+    for value in (True, 1.5, "4", 0):
+        assert scenario_gate([scenario(max_turns=value)])["status"] == "FAIL"
+
+
+def test_event_sequence_and_turn_must_be_non_boolean_integers():
+    for sequence, turn in ((True, 0), (0, True), (0.5, 0), (0, 0.5)):
+        assert scenario_gate([scenario((event(sequence=sequence, turn=turn),))])["status"] == "FAIL"

@@ -26,3 +26,7 @@ The event model supports tool calls, tool results, decisions, artifacts, state
 changes, observations, and failures. This provides a stable seam for long-running
 and multi-agent evaluators without turning FAS-Bench into a generic agent
 runtime.
+
+## Event type and turn validation
+
+Scenario turn limits must be positive non-boolean integers. Event sequence and turn values must be non-boolean integers; event sequences are contiguous from zero. Every event kind must be a declared `EventKind` member. Malformed event records are rejected before they can be considered reproducible scenario inputs.
