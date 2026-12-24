@@ -1,5 +1,7 @@
 import math
 
+import pytest
+
 from fas_bench.ecosystem import (
     Lifecycle,
     ProvenanceEdge,
@@ -24,6 +26,22 @@ def manifest():
     )
 
 
+def result_record(**overrides):
+    values = {
+        "result_id": "r",
+        "benchmark_digest": "a" * 64,
+        "submission_identity": "s" * 64,
+        "corpus_digest": "b" * 64,
+        "evaluator_digest": "e" * 64,
+        "score": 0.5,
+        "confidence_interval": (0.2, 0.8),
+        "status": ResultStatus.VALID,
+        "provenance_identity": "p" * 64,
+    }
+    values.update(overrides)
+    return ResultRecord(**values)
+
+
 def test_submission_identity_is_deterministic():
     assert manifest().identity() == manifest().identity()
 
@@ -34,33 +52,11 @@ def test_submission_requires_identity_fields():
 
 
 def test_result_rejects_invalid_score():
-    result = ResultRecord(
-        "r",
-        "a" * 64,
-        "s",
-        "b" * 64,
-        "e",
-        1.1,
-        (0, 1),
-        ResultStatus.VALID,
-        "p",
-    )
-    assert result.validate()
+    assert result_record(score=1.1).validate()
 
 
 def test_result_rejects_non_finite_values():
-    result = ResultRecord(
-        "r",
-        "a" * 64,
-        "s" * 64,
-        "b" * 64,
-        "e" * 64,
-        math.nan,
-        (0, 1),
-        ResultStatus.VALID,
-        "p" * 64,
-    )
-    assert result.validate()
+    assert result_record(score=math.nan).validate()
 
 
 def test_provenance_requires_complete_edges():
@@ -92,15 +88,14 @@ def test_retirement_requires_human_approval():
 
 
 def test_result_rejects_malformed_numeric_types():
-    result = ResultRecord(
-        "r",
-        "a" * 64,
-        "s" * 64,
-        "b" * 64,
-        "e" * 64,
-        "not-a-number",
-        (0, 1),
-        ResultStatus.VALID,
-        "p" * 64,
-    )
-    assert result.validate()
+    assert result_record(score="not-a-number").validate()
+
+
+@pytest.mark.parametrize("status", ["VALID", "UNKNOWN", None, 1])
+def test_result_status_must_be_a_declared_enum(status):
+    assert "status must be a declared ResultStatus" in result_record(status=status).validate()
+
+
+@pytest.mark.parametrize("interval", [None, (0.1,), ("low", 0.9), (0.9, 0.1), (0.0, 1.1)])
+def test_result_rejects_malformed_confidence_intervals(interval):
+    assert "confidence interval" in " ".join(result_record(confidence_interval=interval).validate())

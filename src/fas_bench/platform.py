@@ -13,6 +13,15 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 
+def _valid_digest(value: str) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and value == value.lower()
+        and all(character in "0123456789abcdef" for character in value)
+    )
+
+
 class JobStatus(StrEnum):
     QUEUED = "QUEUED"
     RUNNING = "RUNNING"
@@ -59,10 +68,10 @@ def validate_job(job: EvaluationJob) -> list[str]:
         "policy_digest",
     ):
         value = getattr(job, name)
-        if not isinstance(value, str) or not value:
-            errors.append(f"{name} must be a non-empty string")
-    if job.seed < 0:
-        errors.append("seed must be non-negative")
+        if not _valid_digest(value):
+            errors.append(f"{name} must be a lowercase SHA-256 digest")
+    if not isinstance(job.seed, int) or isinstance(job.seed, bool) or job.seed < 0:
+        errors.append("seed must be a non-negative integer")
     return errors
 
 
