@@ -86,8 +86,13 @@ def validate_scenario(scenario: EvaluationScenario) -> list[str]:
         errors.append("scenario_id is required")
     if not isinstance(scenario.version, str) or not scenario.version.strip():
         errors.append("version is required")
-    if scenario.max_turns < 1:
-        errors.append("max_turns must be positive")
+    max_turns_valid = (
+        isinstance(scenario.max_turns, int)
+        and not isinstance(scenario.max_turns, bool)
+        and scenario.max_turns >= 1
+    )
+    if not max_turns_valid:
+        errors.append("max_turns must be a positive integer")
     if not _valid_digest(scenario.initial_state_digest):
         errors.append("initial_state_digest must be a lowercase SHA-256 digest")
 
@@ -100,10 +105,23 @@ def validate_scenario(scenario: EvaluationScenario) -> list[str]:
         if not _valid_digest(getattr(environment, name)):
             errors.append(f"environment {name} must be a lowercase SHA-256 digest")
 
-    sequences = [event.sequence for event in scenario.events]
-    if sequences != list(range(len(sequences))):
-        errors.append("event sequence must be contiguous from zero")
-    for event in scenario.events:
+    valid_events: list[InteractionEvent] = []
+    for index, event in enumerate(scenario.events, start=1):
+        if not isinstance(event, InteractionEvent):
+            errors.append(f"event-{index} record must be an InteractionEvent")
+            continue
+        valid_events.append(event)
+
+    sequences = [event.sequence for event in valid_events]
+    valid_sequences = all(
+        isinstance(sequence, int) and not isinstance(sequence, bool) and sequence >= 0
+        for sequence in sequences
+    )
+    if not valid_sequences or sequences != list(range(len(sequences))):
+        errors.append("event sequence must be contiguous non-negative integers from zero")
+    for event in valid_events:
+        if not isinstance(event.kind, EventKind):
+            errors.append(f"event {event.sequence} kind must be a declared EventKind")
         if not isinstance(event.actor, str) or not event.actor.strip():
             errors.append(f"event {event.sequence} actor is required")
         if not _valid_digest(event.payload_digest):
@@ -112,9 +130,16 @@ def validate_scenario(scenario: EvaluationScenario) -> list[str]:
             )
         if event.environment_id != environment.environment_id:
             errors.append("event environment identity mismatch")
-        if event.turn < 0 or event.turn >= scenario.max_turns:
-            errors.append(f"event {event.sequence} turn is outside max_turns")
-    if len({event.sequence for event in scenario.events}) != len(scenario.events):
+        turn_valid = (
+            isinstance(event.turn, int)
+            and not isinstance(event.turn, bool)
+            and event.turn >= 0
+            and max_turns_valid
+            and event.turn < scenario.max_turns
+        )
+        if not turn_valid:
+            errors.append(f"event {event.sequence} turn must be an integer within max_turns")
+    if valid_sequences and len(set(sequences)) != len(scenario.events):
         errors.append("event sequence values must be unique")
     return sorted(set(errors))
 
