@@ -36,7 +36,6 @@ def test_calibration_error_is_bounded():
     assert 0 <= value <= 1
 
 
-
 def test_numeric_validation_handles_values_beyond_float_range():
     row = EvaluationRow("system", "FAS-001", "CORRECT", confidence=10**1000)
     assert row.validate()
@@ -50,6 +49,7 @@ def test_calibration_error_rejects_invalid_confidence_rows():
     invalid = EvaluationRow("system", "FAS-001", "CORRECT", confidence=float("nan"))
     with pytest.raises(ValueError):
         calibration_error([invalid])
+
 
 def test_phase12_report_does_not_claim_scientific_validation():
     result = phase12_report(_rows())
