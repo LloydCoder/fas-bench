@@ -36,3 +36,7 @@ their assumptions.
 The Phase 12 implementation must be deterministic, auditable, explicit about
 uncertainty, stratification, and sampling assumptions, and must not turn a
 single aggregate score into an unsupported universal claim.
+
+## Numerical input contract
+
+Evaluation confidence values must be finite numeric values in `[0, 1]`. Wilson interval counts must be non-boolean integers and the confidence multiplier must be finite and positive. Bootstrap iterations and seeds must be non-boolean integers, and the confidence level must be finite and strictly between zero and one. Invalid inputs fail closed rather than producing misleading or non-finite statistics.
