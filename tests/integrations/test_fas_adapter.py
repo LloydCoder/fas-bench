@@ -7,7 +7,6 @@ import pytest
 from fas_bench.integrations.fas_adapter import FASAdapterError, adapt_fas_output
 from fas_bench.validation import validate
 
-
 FAS_COMMIT = "a" * 40
 FAS_BENCH_COMMIT = "b" * 40
 
