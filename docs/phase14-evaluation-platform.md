@@ -46,3 +46,7 @@ material must remain outside public benchmark packages.
 The Phase 14 implementation must provide deterministic job identity,
 submission/policy validation, explicit execution-provider boundaries, and
 machine-readable job status semantics.
+
+## Job identity validation
+
+Every benchmark, corpus, evaluator, scoring, submission, environment, and policy identity in an evaluation job must be a lowercase 64-character SHA-256 digest. The deterministic seed must be a non-negative integer; booleans and coercible non-integer values are rejected. Invalid job inputs fail validation before they can be treated as reproducible jobs.
