@@ -12,6 +12,15 @@ from statistics import mean
 VALID_OUTCOMES = frozenset({"CORRECT", "INCORRECT"})
 
 
+def _is_finite_number(value: object) -> bool:
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(float(value))
+    except (OverflowError, ValueError):
+        return False
+
+
 @dataclass(frozen=True)
 class EvaluationRow:
     system_id: str
@@ -34,9 +43,7 @@ class EvaluationRow:
         if not isinstance(self.stratum, str) or not self.stratum.strip():
             errors.append("stratum must be a non-empty string")
         if self.confidence is not None and (
-            not isinstance(self.confidence, (int, float))
-            or isinstance(self.confidence, bool)
-            or not math.isfinite(self.confidence)
+            not _is_finite_number(self.confidence)
             or not 0.0 <= self.confidence <= 1.0
         ):
             errors.append("confidence must be a finite numeric value between 0 and 1")
@@ -54,9 +61,7 @@ def wilson_interval(
         or trials <= 0
         or successes < 0
         or successes > trials
-        or not isinstance(z, (int, float))
-        or isinstance(z, bool)
-        or not math.isfinite(z)
+        or not _is_finite_number(z)
         or z <= 0
     ):
         raise ValueError("invalid binomial counts or confidence multiplier")
@@ -87,9 +92,7 @@ def bootstrap_accuracy_interval(
         or iterations < 1
         or not isinstance(seed, int)
         or isinstance(seed, bool)
-        or not isinstance(confidence, (int, float))
-        or isinstance(confidence, bool)
-        or not math.isfinite(confidence)
+        or not _is_finite_number(confidence)
         or not 0.0 < confidence < 1.0
     ):
         raise ValueError("invalid bootstrap parameters")
@@ -134,7 +137,12 @@ def stratified_accuracy(
 def calibration_error(rows: Iterable[EvaluationRow], bins: int = 10) -> float:
     if not isinstance(bins, int) or isinstance(bins, bool) or bins < 1:
         raise ValueError("bins must be a positive integer")
-    scored = [row for row in rows if row.confidence is not None]
+    items = list(rows)
+    if not items or any(
+        not isinstance(row, EvaluationRow) or row.validate() for row in items
+    ):
+        raise ValueError("calibration rows must be valid evaluation records")
+    scored = [row for row in items if row.confidence is not None]
     if not scored:
         raise ValueError("confidence values are required")
     total = 0.0
