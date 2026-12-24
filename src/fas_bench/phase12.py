@@ -43,8 +43,7 @@ class EvaluationRow:
         if not isinstance(self.stratum, str) or not self.stratum.strip():
             errors.append("stratum must be a non-empty string")
         if self.confidence is not None and (
-            not _is_finite_number(self.confidence)
-            or not 0.0 <= self.confidence <= 1.0
+            not _is_finite_number(self.confidence) or not 0.0 <= self.confidence <= 1.0
         ):
             errors.append("confidence must be a finite numeric value between 0 and 1")
         return errors
@@ -138,9 +137,7 @@ def calibration_error(rows: Iterable[EvaluationRow], bins: int = 10) -> float:
     if not isinstance(bins, int) or isinstance(bins, bool) or bins < 1:
         raise ValueError("bins must be a positive integer")
     items = list(rows)
-    if not items or any(
-        not isinstance(row, EvaluationRow) or row.validate() for row in items
-    ):
+    if not items or any(not isinstance(row, EvaluationRow) or row.validate() for row in items):
         raise ValueError("calibration rows must be valid evaluation records")
     scored = [row for row in items if row.confidence is not None]
     if not scored:
