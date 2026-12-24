@@ -105,14 +105,21 @@ def validate_scenario(scenario: EvaluationScenario) -> list[str]:
         if not _valid_digest(getattr(environment, name)):
             errors.append(f"environment {name} must be a lowercase SHA-256 digest")
 
-    sequences = [event.sequence for event in scenario.events]
+    valid_events: list[InteractionEvent] = []
+    for index, event in enumerate(scenario.events, start=1):
+        if not isinstance(event, InteractionEvent):
+            errors.append(f"event-{index} record must be an InteractionEvent")
+            continue
+        valid_events.append(event)
+
+    sequences = [event.sequence for event in valid_events]
     valid_sequences = all(
         isinstance(sequence, int) and not isinstance(sequence, bool) and sequence >= 0
         for sequence in sequences
     )
     if not valid_sequences or sequences != list(range(len(sequences))):
         errors.append("event sequence must be contiguous non-negative integers from zero")
-    for event in scenario.events:
+    for event in valid_events:
         if not isinstance(event.kind, EventKind):
             errors.append(f"event {event.sequence} kind must be a declared EventKind")
         if not isinstance(event.actor, str) or not event.actor.strip():
