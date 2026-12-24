@@ -45,6 +45,7 @@ def test_non_event_records_are_rejected_without_raising():
     assert outcome["status"] == "FAIL"
     assert any("event record must be an InteractionEvent" in error for error in outcome["errors"])
 
+
 def test_valid_scenario_passes():
     assert scenario_gate([scenario((event(),))])["status"] == "PASS"
 
