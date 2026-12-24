@@ -2,15 +2,42 @@
 
 from __future__ import annotations
 
+import math
 from collections import Counter
 from collections.abc import Iterable, Mapping
 
 
+def _valid_digest(value: object) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and value == value.lower()
+        and all(character in "0123456789abcdef" for character in value)
+    )
+
+
+def _validate_counts(name: str, values: Mapping[str, int]) -> tuple[list[str], int]:
+    errors: list[str] = []
+    if not isinstance(values, Mapping) or not values:
+        return [f"{name} population is empty or invalid"], 0
+    for key, count in values.items():
+        if not isinstance(key, str) or not key.strip():
+            errors.append(f"{name} keys must be non-empty strings")
+        if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+            errors.append(f"{name} counts must be non-negative integers")
+    if errors:
+        return sorted(set(errors)), 0
+    total = sum(values.values())
+    if total <= 0:
+        errors.append(f"{name} population is empty")
+    return sorted(set(errors)), total
+
+
 def total_variation_distance(baseline: Mapping[str, int], current: Mapping[str, int]) -> float:
-    base_total = sum(baseline.values())
-    current_total = sum(current.values())
-    if base_total <= 0 or current_total <= 0:
-        raise ValueError("both populations must contain at least one item")
+    baseline_errors, base_total = _validate_counts("baseline", baseline)
+    current_errors, current_total = _validate_counts("current", current)
+    if baseline_errors or current_errors:
+        raise ValueError("; ".join(baseline_errors + current_errors))
     keys = set(baseline) | set(current)
     return 0.5 * sum(
         abs(baseline.get(key, 0) / base_total - current.get(key, 0) / current_total) for key in keys
@@ -18,7 +45,10 @@ def total_variation_distance(baseline: Mapping[str, int], current: Mapping[str, 
 
 
 def distribution(values: Iterable[str]) -> dict[str, int]:
-    return dict(sorted(Counter(values).items()))
+    rows = list(values)
+    if any(not isinstance(value, str) or not value.strip() for value in rows):
+        raise ValueError("distribution labels must be non-empty strings")
+    return dict(sorted(Counter(rows).items()))
 
 
 def detect_distribution_drift(
@@ -27,8 +57,13 @@ def detect_distribution_drift(
     *,
     threshold: float = 0.20,
 ) -> dict:
-    if not 0.0 <= threshold <= 1.0:
-        raise ValueError("threshold must be between 0 and 1")
+    if (
+        not isinstance(threshold, (int, float))
+        or isinstance(threshold, bool)
+        or not math.isfinite(threshold)
+        or not 0.0 <= threshold <= 1.0
+    ):
+        raise ValueError("threshold must be a finite numeric value between 0 and 1")
     distance = total_variation_distance(baseline, current)
     return {
         "metric": "TOTAL_VARIATION_DISTANCE",
@@ -52,12 +87,12 @@ def benchmark_health(
         ("difficulties", difficulties),
         ("validation_types", validation_types),
     ):
-        if not values or sum(values.values()) <= 0:
-            errors.append(f"{name} population is empty")
-    if contamination_status not in {"PASS", "NOT_ASSESSED"}:
+        population_errors, _ = _validate_counts(name, values)
+        errors.extend(population_errors)
+    if not isinstance(contamination_status, str) or contamination_status != "PASS":
         errors.append("invalid contamination status")
-    if not corpus_digest:
-        errors.append("corpus_digest is required")
+    if not _valid_digest(corpus_digest):
+        errors.append("corpus_digest must be a lowercase SHA-256 digest")
     return {
         "status": "PASS" if not errors else "FAIL",
         "errors": sorted(set(errors)),
