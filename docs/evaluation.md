@@ -87,3 +87,7 @@ Practice/development evaluation may expose public case details. Official evaluat
 Eligibility is separate from security verdicts. Infrastructure failure, policy violation, integrity failure, and non-reproducibility are not mapped to NOT_EXPLOITABLE, REMEDIATED, or zero-score shortcuts.
 
 Resource and contamination metadata are part of result provenance. Historical results must retain their benchmark, scoring, evaluator, harness, and schema versions.
+
+## Explicit abstention submissions
+
+A schema-valid submission may contain no findings when the candidate explicitly abstains with an `UNKNOWN` verdict and `INSUFFICIENT_EVIDENCE` reason. The evaluator records a `NO_FINDING_SUBMITTED` finding-evaluation result with `matched=false` and `FINDING_MISSING`; it never synthesizes a finding or evidence. The submitted verdict is still independently compared with the case ground truth and cannot be marked supported without the required claim/finding/evidence support. This permits real integrations to be evaluated honestly when the source system emits no adjudicated finding.
