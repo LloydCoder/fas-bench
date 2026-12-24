@@ -81,6 +81,8 @@ def validate_adversarial_case(case: AdversarialCase) -> list[str]:
         value = getattr(case, name)
         if not isinstance(value, str) or not value.strip():
             errors.append(f"{name} is required")
+    if not isinstance(case.attack_class, AttackClass):
+        errors.append("attack_class must be a declared AttackClass")
     for name in ("mutation_digest", "oracle_digest"):
         if not _valid_digest(getattr(case, name)):
             errors.append(f"{name} must be a lowercase SHA-256 digest")
@@ -91,6 +93,8 @@ def _validate_result(result: RobustnessResult) -> list[str]:
     errors: list[str] = []
     if not isinstance(result.attack_id, str) or not result.attack_id.strip():
         errors.append("attack_id is required")
+    if not isinstance(result.status, RobustnessStatus):
+        errors.append("status must be a declared RobustnessStatus")
     if not isinstance(result.observed_invariant, str) or not result.observed_invariant.strip():
         errors.append("observed_invariant is required")
     if not _valid_digest(result.evidence_digest):

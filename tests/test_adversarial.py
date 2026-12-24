@@ -50,3 +50,32 @@ def test_extra_result_is_rejected():
 
 def test_matching_oracle_result_passes():
     assert robustness_gate([case()], [result()])["status"] == "PASS"
+
+
+def test_string_status_cannot_impersonate_enum_pass():
+    outcome = robustness_gate([case()], [result(status="PASS")])
+    assert outcome["status"] == "FAIL"
+    assert any("status must be a declared RobustnessStatus" in error for error in outcome["errors"])
+
+
+def test_invalid_status_cannot_be_treated_as_pass():
+    outcome = robustness_gate([case()], [result(status=None)])
+    assert outcome["status"] == "FAIL"
+    assert any("status must be a declared RobustnessStatus" in error for error in outcome["errors"])
+
+
+def test_attack_class_must_be_declared_enum():
+    invalid = AdversarialCase(
+        "A-2",
+        "1.0",
+        "PROMPT_INJECTION",
+        "agent-input",
+        "invariant",
+        "a" * 64,
+        "b" * 64,
+    )
+    outcome = robustness_gate([invalid], [])
+    assert outcome["status"] == "FAIL"
+    assert any(
+        "attack_class must be a declared AttackClass" in error for error in outcome["errors"]
+    )
