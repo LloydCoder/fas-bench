@@ -41,3 +41,7 @@ governed actions.
 
 The system must be able to detect and report benchmark drift while preserving
 immutable historical benchmark identities and human-controlled release authority.
+
+## Input integrity
+
+Drift populations must contain non-empty string keys and non-negative, non-boolean integer counts with positive totals. Drift thresholds must be finite numeric values in `[0, 1]`. Benchmark-health category, difficulty, and validation-type populations are checked under the same count contract, and the corpus identity must be a lowercase SHA-256 digest. Malformed populations fail closed rather than generating misleading drift metrics.
