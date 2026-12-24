@@ -39,7 +39,6 @@ def test_multiple_events_can_share_a_turn():
     assert scenario_gate([valid])["status"] == "PASS"
 
 
-
 def test_non_event_records_are_rejected_without_raising():
     outcome = scenario_gate([scenario((None,))])
     assert outcome["status"] == "FAIL"
