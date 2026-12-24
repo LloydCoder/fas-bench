@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import pytest
+
 from fas_bench.integrations.fas_adapter import FASAdapterError, adapt_fas_output
 from fas_bench.validation import validate
 
