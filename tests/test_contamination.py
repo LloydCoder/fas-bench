@@ -67,3 +67,46 @@ def test_private_public_access_policy_fails_closed():
         "2026-01-01",
     )
     assert contamination_gate(c, [])["status"] == "FAIL"
+
+
+def test_private_public_access_policy_fails_closed_with_clean_assessment():
+    c = CorpusSet(
+        "official-v1",
+        "1.0.0",
+        CorpusVisibility.PRIVATE_OFFICIAL,
+        ("a" * 64,),
+        "public",
+        "2026-01-01",
+    )
+    finding = ContaminationFinding(c.corpus_id, ContaminationStatus.CLEAN, "review", "b" * 64)
+    result = contamination_gate(c, [finding])
+    assert result["status"] == "FAIL"
+    assert (
+        "private corpus access_policy must be restricted, authenticated, or offline"
+        in result["errors"]
+    )
+
+
+def test_private_corpus_rejects_unknown_access_policy():
+    c = CorpusSet(
+        "official-v1",
+        "1.0.0",
+        CorpusVisibility.PRIVATE_HOLDOUT,
+        ("a" * 64,),
+        "mystery-policy",
+        "2026-01-01",
+    )
+    finding = ContaminationFinding(c.corpus_id, ContaminationStatus.CLEAN, "review", "b" * 64)
+    assert contamination_gate(c, [finding])["status"] == "FAIL"
+
+
+def test_non_string_temporal_cutoff_fails_closed():
+    c = CorpusSet(
+        "official-v1",
+        "1.0.0",
+        CorpusVisibility.PRIVATE_OFFICIAL,
+        ("a" * 64,),
+        "restricted",
+        20260101,
+    )
+    assert contamination_gate(c, [])["status"] == "FAIL"
