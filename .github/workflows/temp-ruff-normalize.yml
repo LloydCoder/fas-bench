@@ -1,0 +1,32 @@
+name: Temporary Ruff normalization
+
+on:
+  push:
+    branches: ["temp/ruff-fix-pr75"]
+
+permissions:
+  contents: write
+
+jobs:
+  normalize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install project tooling
+        run: python -m pip install -e ".[dev]"
+      - name: Normalize Ruff lint and formatting
+        run: |
+          ruff check --fix .
+          ruff format .
+      - name: Commit only formatter changes
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .
+            git commit -m "style: normalize Ruff imports and formatting"
+            git push origin HEAD:refs/heads/temp/ruff-fix-pr75
+          fi
