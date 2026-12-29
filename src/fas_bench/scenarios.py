@@ -108,7 +108,7 @@ def validate_scenario(scenario: EvaluationScenario) -> list[str]:
     valid_events: list[InteractionEvent] = []
     for index, event in enumerate(scenario.events, start=1):
         if not isinstance(event, InteractionEvent):
-            errors.append(f"event-{index} record must be an InteractionEvent")
+            errors.append(f"event record must be an InteractionEvent (index {index})")
             continue
         valid_events.append(event)
 
