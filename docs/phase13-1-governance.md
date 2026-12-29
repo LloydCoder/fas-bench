@@ -43,3 +43,7 @@ execution, and environment identities.
 Phase 13.1 does not claim that repository automation replaces human governance,
 legal review, independent scientific review, or organizational incident
 response.
+
+## Approval verification boundary
+
+A boolean such as `approval: true` is not evidence of human authorization and cannot pass the governance gate. Approval must be represented as a signed attestation containing actor, role, key identity, timezone-aware approval time, payload digest, and signature. The gate requires an externally configured trusted verifier to validate the signature, signer authorization, scope, and replay policy against the organization's pinned trust roots. Missing verifiers, rejected signatures, malformed attestations, and verifier exceptions fail closed. The verifier is an explicit trust boundary; this library does not claim to authenticate a human by inspecting caller-supplied fields.
