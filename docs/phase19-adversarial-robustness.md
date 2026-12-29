@@ -25,3 +25,7 @@ ground truth.
 This phase defines evaluation semantics; secure execution remains delegated to
 the Phase 9 execution boundary. Oracle changes remain governed material changes
 under Phase 13.1.
+
+## Typed result integrity
+
+A robustness result is a pass only when its status is an actual declared `RobustnessStatus` member, not a plain string that happens to compare equal to a `StrEnum` value. Adversarial case classes must likewise be declared `AttackClass` members. Missing, malformed, unknown, failed, and infrastructure-failed results never satisfy the robustness gate.
