@@ -33,7 +33,7 @@ def _valid_digest(value: str) -> bool:
 
 
 def _valid_temporal_cutoff(value: str | None) -> bool:
-    if not value:
+    if not isinstance(value, str) or not value.strip():
         return False
     try:
         datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -83,19 +83,35 @@ def validate_corpus(corpus: CorpusSet) -> list[str]:
         errors.append("corpus_id must be a non-empty string")
     if not isinstance(corpus.version, str) or not corpus.version.strip():
         errors.append("corpus identity fields are required")
-    if not corpus.case_digests:
-        errors.append("case_digests must not be empty")
-    if len(corpus.case_digests) != len(set(corpus.case_digests)):
-        errors.append("case_digests must not contain duplicates")
-    if any(not _valid_digest(digest) for digest in corpus.case_digests):
-        errors.append("case_digests must contain lowercase SHA-256 digests")
+    if not isinstance(corpus.visibility, CorpusVisibility):
+        errors.append("visibility must be a declared CorpusVisibility")
+    if not isinstance(corpus.case_digests, tuple) or not corpus.case_digests:
+        errors.append("case_digests must be a non-empty tuple")
+    else:
+        if any(not isinstance(digest, str) for digest in corpus.case_digests):
+            errors.append("case_digests must contain strings")
+        elif len(corpus.case_digests) != len(set(corpus.case_digests)):
+            errors.append("case_digests must not contain duplicates")
+        if any(not _valid_digest(digest) for digest in corpus.case_digests):
+            errors.append("case_digests must contain lowercase SHA-256 digests")
     if not isinstance(corpus.access_policy, str) or not corpus.access_policy.strip():
         errors.append("access_policy is required")
     if corpus.visibility in {
         CorpusVisibility.PRIVATE_OFFICIAL,
         CorpusVisibility.PRIVATE_HOLDOUT,
-    } and not _valid_temporal_cutoff(corpus.temporal_cutoff):
-        errors.append("private corpora require an ISO-8601 temporal cutoff")
+    }:
+        if not isinstance(
+            corpus.access_policy, str
+        ) or corpus.access_policy.strip().lower() not in {
+            "restricted",
+            "authenticated",
+            "offline",
+        }:
+            errors.append(
+                "private corpus access_policy must be restricted, authenticated, or offline"
+            )
+        if not _valid_temporal_cutoff(corpus.temporal_cutoff):
+            errors.append("private corpora require an ISO-8601 temporal cutoff")
     return sorted(set(errors))
 
 
@@ -134,7 +150,11 @@ def contamination_gate(corpus: CorpusSet, findings: list[ContaminationFinding]) 
         "phase": "17",
         "status": "PASS" if not errors else "FAIL",
         "corpus_id": corpus.corpus_id,
-        "visibility": corpus.visibility.value,
+        "visibility": (
+            corpus.visibility.value
+            if isinstance(corpus.visibility, CorpusVisibility)
+            else "INVALID"
+        ),
         "contamination_status": (
             "BLOCKED"
             if any(f.status == ContaminationStatus.CONFIRMED for f in relevant)
