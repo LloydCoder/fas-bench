@@ -495,11 +495,24 @@ def evaluate_submission_document(
     expected_finding = ground_truth["finding"]
     findings = sorted(submission.get("findings", []), key=lambda item: item["finding_id"])
     if not findings:
-        raise EvaluatorSubmissionError("SUBMISSION_ERROR: at least one finding is required")
-    selected = findings[0]
-    finding_evaluation = evaluate_finding(
-        selected, expected_finding, claims, evidence_result, expected_verdict
-    )
+        finding_evaluation = FindingEvaluation(
+            finding_id="FIND-NONE-SUBMITTED",
+            matched=False,
+            category_supported=False,
+            claims_supported=False,
+            evidence_supported=False,
+            verdict_claimed=submission["verdict"]["verdict"],
+            expected_verdict=expected_verdict,
+            reason_code="FINDING_MISSING",
+            details=(
+                "submission contains no finding; the evaluator does not synthesize "
+                "or infer a finding from absent evidence"
+            ),
+        )
+    else:
+        finding_evaluation = evaluate_finding(
+            findings[0], expected_finding, claims, evidence_result, expected_verdict
+        )
     verdict_evaluation = evaluate_verdict(
         submission,
         ground_truth,

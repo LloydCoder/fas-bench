@@ -30,6 +30,9 @@ jobs:
         run: ruff format --check .
       - name: Lint
         run: ruff check .
+      - name: Show Ruff import fix suggestion
+        if: failure()
+        run: ruff check --diff tests/integrations/test_fas_adapter.py || true
       - name: Tests
         run: pytest
       - name: Phase 10.2 independent verification suite
